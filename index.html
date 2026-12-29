@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AGEVERSE — Age Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    cursor: none;
+}
+
+:root {
+    --purple: #9b5cff;
+    --cyan: #00e5ff;
+    --bg: #070711;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg);
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+}
+
+/* BACKGROUND */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(circle at 20% 30%, #5025a333, transparent 35%),
+        radial-gradient(circle at 80% 70%, #006b9633, transparent 35%);
+    z-index: -2;
+}
+
+.grid-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(#ffffff08 1px, transparent 1px),
+        linear-gradient(90deg, #ffffff08 1px, transparent 1px);
+    background-size: 55px 55px;
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+/* CURSOR */
+
+.cursor {
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: var(--cyan);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    box-shadow: 0 0 20px var(--cyan);
+    transform: translate(-50%, -50%);
+}
+
+.cursor-ring {
+    position: fixed;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--purple);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width .2s, height .2s;
+}
+
+/* NAVBAR */
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 8%;
+}
+
+.logo {
+    font-family: Orbitron, sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: white;
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+.nav-tag {
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 3px;
+}
+
+/* HERO */
+
+.hero {
+    text-align: center;
+    padding: 55px 20px 30px;
+    animation: fadeUp 1s ease;
+}
+
+.tag {
+    display: inline-block;
+    border: 1px solid #9b5cff55;
+    padding: 9px 18px;
+    border-radius: 50px;
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+    background: #9b5cff12;
+}
+
+h1 {
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(35px, 6vw, 75px);
+    line-height: 1.2;
+    font-weight: 800;
+}
+
+.gradient {
+    background: linear-gradient(90deg, #9b5cff, #00e5ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.subtitle {
+    color: #9292a9;
+    margin-top: 20px;
+    font-size: 15px;
+}
+
+/* 3D PLANET */
+
+.planet-container {
+    display: flex;
+    justify-content: center;
+    margin: 35px 0;
+    perspective: 800px;
+}
+
+.planet {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 30% 25%, #b7a2ff, #7541c8 35%, #17102d 75%);
+    box-shadow:
+        0 0 35px #9b5cff88,
+        inset -15px -15px 30px #000;
+    animation: float 4s ease-in-out infinite;
+    position: relative;
+}
+
+.planet::after {
+    content: "";
+    position: absolute;
+    width: 150px;
+    height: 45px;
+    border: 3px solid #00e5ff88;
+    border-radius: 50%;
+    top: 30px;
+    left: -23px;
+    transform: rotate(-25deg);
+    box-shadow: 0 0 15px #00e5ff55;
+}
+
+/* CALCULATOR */
+
+.main {
+    display: flex;
+    justify-content: center;
+    padding: 15px 20px 70px;
+}
+
+.calculator {
+    width: 100%;
+    max-width: 650px;
+    padding: 38px;
+    border: 1px solid #ffffff18;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #171729dd, #10101cdd);
+    backdrop-filter: blur(25px);
+    box-shadow: 0 25px 100px #0008, 0 0 50px #9b5cff15;
+    transition: transform .2s ease, border .3s;
+    transform-style: preserve-3d;
+}
+
+.calculator:hover {
+    border-color: #9b5cff77;
+}
+
+.card-title {
+    font-family: Orbitron, sans-serif;
+    font-size: 17px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.card-desc {
+    color: #88889e;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    color: #c5c5d6;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+input {
+    width: 100%;
+    padding: 17px;
+    background: #080813;
+    border: 1px solid #35354b;
+    color: white;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 16px;
+    outline: none;
+    color-scheme: dark;
+    transition: .3s;
+}
+
+input:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 20px #00e5ff22;
+}
+
+button {
+    width: 100%;
+    padding: 17px;
+    margin-top: 23px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(100deg, #914cff, #00bfe8);
+    color: white;
+    font-family: Orbitron, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    transition: .3s;
+}
+
+button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px #9b5cff55;
+}
+
+#error {
+    color: #ff6688;
+    font-size: 13px;
+    margin-top: 15px;
+    text-align: center;
+}
+
+/* RESULTS */
+
+.results {
+    display: none;
+    margin-top: 35px;
+    animation: fadeUp .8s ease;
+}
+
+.result-heading {
+    color: var(--cyan);
+    text-align: center;
+    font-family: Orbitron, sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    margin-bottom: 22px;
+}
+
+.age-main {
+    text-align: center;
+    font-family: Orbitron, sans-serif;
+    font-size: clamp(38px, 8vw, 65px);
+    font-weight: 800;
+    background: linear-gradient(90deg, #a76aff, #00e5ff);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+}
+
+.age-caption {
+    text-align: center;
+    color: #9292a9;
+    font-size: 13px;
+    margin-bottom: 28px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    padding: 20px 10px;
+    background: #ffffff08;
+    border: 1px solid #ffffff12;
+    border-radius: 14px;
+    text-align: center;
+    transition: .3s;
+}
+
+.stat:hover {
+    background: #9b5cff18;
+    transform: translateY(-5px);
+    border-color: #9b5cff88;
+}
+
+.stat h3 {
+    font-family: Orbitron, sans-serif;
+    font-size: 21px;
+    color: var(--cyan);
+}
+
+.stat p {
+    color: #88889e;
+    font-size: 10px;
+    margin-top: 8px;
+    letter-spacing: 1px;
+}
+
+.birthday {
+    margin-top: 20px;
+    padding: 18px;
+    background: linear-gradient(90deg, #9b5cff18, #00e5ff10);
+    border: 1px solid #9b5cff44;
+    border-radius: 12px;
+    text-align: center;
+    color: #d5d5e8;
+    font-size: 13px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #626277;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) rotateY(0deg); }
+    50% { transform: translateY(-15px) rotateY(20deg); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 600px) {
+    nav { padding: 22px 6%; }
+    .nav-tag { font-size: 9px; }
+    .calculator { padding: 23px 17px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding-top: 35px; }
+}
+
+@media(pointer: coarse) {
+    * { cursor: auto; }
+    .cursor, .cursor-ring { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="grid-bg"></div>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<nav>
+    <div class="logo">AGE<span>VERSE</span></div>
+    <div class="nav-tag">TIME IS YOUR UNIVERSE</div>
+</nav>
+
+<section class="hero">
+    <div class="tag">✦ DISCOVER YOUR TIMELINE ✦</div>
+    <h1>TIME IS<br><span class="gradient">RELATIVE.</span></h1>
+    <p class="subtitle">Every second tells a story. Discover yours.</p>
+
+    <div class="planet-container">
+        <div class="planet"></div>
+    </div>
+</section>
+
+<main class="main">
+<div class="calculator" id="card">
+
+    <div class="card-title">AGE CALCULATOR_</div>
+    <p class="card-desc">
+        Enter your date of birth to explore your personal timeline.
+    </p>
+
+    <label for="dob">YOUR DATE OF BIRTH</label>
+    <input type="date" id="dob">
+
+    <button onclick="calculateAge()">CALCULATE MY AGE ↗</button>
+
+    <p id="error"></p>
+
+    <section class="results" id="results">
+
+        <div class="result-heading">✦ YOUR TIMELINE ✦</div>
+
+        <div class="age-main" id="age">00</div>
+        <div class="age-caption">YEARS OF EXISTENCE</div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <h3 id="months">0</h3>
+                <p>MONTHS</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="days">0</h3>
+                <p>DAYS</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="hours">0</h3>
+                <p>HOURS</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="minutes">0</h3>
+                <p>MINUTES</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="seconds">0</h3>
+                <p>SECONDS</p>
+            </div>
+
+            <div class="stat">
+                <h3 id="weekday">--</h3>
+                <p>BORN ON</p>
+            </div>
+
+        </div>
+
+        <div class="birthday" id="birthday"></div>
+
+    </section>
+</div>
+</main>
+
+<footer>
+    AGEVERSE © 2026 · EVERY SECOND MATTERS
+</footer>
+
+<script>
+
+// CUSTOM CURSOR
+
+const cursor = document.getElementById("cursor");
+const ring = document.getElementById("ring");
+
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener("mousemove", e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+
+    cursor.style.left = mouseX + "px";
+    cursor.style.top = mouseY + "px";
+});
+
+function animateCursor() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+
+    ring.style.left = ringX + "px";
+    ring.style.top = ringY + "px";
+
+    requestAnimationFrame(animateCursor);
+}
+
+animateCursor();
+
+// 3D CARD MOVEMENT
+
+const card = document.getElementById("card");
+
+if (window.matchMedia("(pointer: fine)").matches) {
+    card.addEventListener("mousemove", e => {
+        const rect = card.getBoundingClientRect();
+
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+
+        card.style.transform =
+            `perspective(1000px) rotateX(${(0.5-y)*5}deg) rotateY(${(x-0.5)*5}deg)`;
+    });
+
+    card.addEventListener("mouseleave", () => {
+        card.style.transform =
+            "perspective(1000px) rotateX(0) rotateY(0)";
+    });
+}
+
+// AGE CALCULATOR
+
+function calculateAge() {
+
+    const input = document.getElementById("dob").value;
+    const error = document.getElementById("error");
+    const results = document.getElementById("results");
+
+    error.textContent = "";
+
+    if (!input) {
+        error.textContent = "Please select your date of birth.";
+        return;
+    }
+
+    const [year, month, day] = input.split("-").map(Number);
+
+    const birth = new Date(year, month - 1, day);
+    const now = new Date();
+
+    if (
+        birth.getFullYear() !== year ||
+        birth.getMonth() !== month - 1 ||
+        birth.getDate() !== day ||
+        birth > now
+    ) {
+        error.textContent = "Please enter a valid date in the past.";
+        return;
+    }
+
+    let years = now.getFullYear() - year;
+    let months = now.getMonth() - (month - 1);
+    let days = now.getDate() - day;
+
+    if (days < 0) {
+        months--;
+        const previousMonth = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            0
+        );
+        days += previousMonth.getDate();
+    }
+
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    const diff = now.getTime() - birth.getTime();
+
+    const totalDays = Math.floor(diff / 86400000);
+    const totalHours = Math.floor(diff / 3600000);
+    const totalMinutes = Math.floor(diff / 60000);
+    const totalSeconds = Math.floor(diff / 1000);
+
+    document.getElementById("age").textContent = years;
+
+    document.getElementById("months").textContent =
+        years * 12 + months;
+
+    document.getElementById("days").textContent =
+        totalDays.toLocaleString();
+
+    document.getElementById("hours").textContent =
+        totalHours.toLocaleString();
+
+    document.getElementById("minutes").textContent =
+        totalMinutes.toLocaleString();
+
+    document.getElementById("seconds").textContent =
+        totalSeconds.toLocaleString();
+
+    const weekdays = [
+        "Sunday", "Monday", "Tuesday",
+        "Wednesday", "Thursday", "Friday", "Saturday"
+    ];
+
+    document.getElementById("weekday").textContent =
+        weekdays[birth.getDay()].slice(0, 3).toUpperCase();
+
+    // NEXT BIRTHDAY
+
+    let nextBirthday = new Date(
+        now.getFullYear(),
+        month - 1,
+        day
+    );
+
+    if (nextBirthday <= now) {
+        nextBirthday.setFullYear(now.getFullYear() + 1);
+    }
+
+    const daysLeft = Math.ceil(
+        (nextBirthday - now) / 86400000
+    );
+
+    document.getElementById("birthday").innerHTML =
+        `✦ ${daysLeft === 0 ? "Happy Birthday! 🎂" :
+        `${daysLeft} DAYS UNTIL YOUR NEXT BIRTHDAY`} ✦`;
+
+    results.style.display = "block";
+
+    results.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+// LIVE SECONDS COUNTER
+
+setInterval(() => {
+
+    const input = document.getElementById("dob").value;
+
+    if (!input) return;
+
+    const [year, month, day] = input.split("-").map(Number);
+    const birth = new Date(year, month - 1, day);
+    const now = new Date();
+
+    if (birth > now || isNaN(birth.getTime())) return;
+
+    document.getElementById("seconds").textContent =
+        Math.floor((now - birth) / 1000).toLocaleString();
+
+}, 1000);
+
+</script>
+
+</body>
+</html>
